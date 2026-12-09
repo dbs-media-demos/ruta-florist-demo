@@ -8,8 +8,8 @@ import { loaderLogo } from "@/lib/logo";
  */
 const boot = `function(k,hold,out){var h=document.documentElement;try{if(sessionStorage.getItem(k)){h.setAttribute("data-loader","off");return}sessionStorage.setItem(k,"1")}catch(e){}var rm=matchMedia("(prefers-reduced-motion: reduce)").matches,done=!1;h.setAttribute("data-loading","");h.setAttribute("data-loader","play");function go(){if(done)return;done=!0;removeEventListener("pointerdown",go,!0);removeEventListener("keydown",go,!0);h.setAttribute("data-loader","exit");h.removeAttribute("data-loading");try{dispatchEvent(new Event("loader:done"))}catch(e){}setTimeout(function(){h.setAttribute("data-loader","off")},rm?350:out)}setTimeout(go,rm?600:hold);addEventListener("pointerdown",go,!0);addEventListener("keydown",go,!0)}`;
 
-/** Draw, fill and word reveal take ~1.3 s (CSS); a short hold, then the exit. */
-const HOLD_MS = 1600;
+/** Draw, fill and word reveal take ~1.05 s (CSS); a short hold, then the exit, so the hero is up by ~1.5 s. */
+const HOLD_MS = 1100;
 const EXIT_MS = 700;
 
 export function LogoLoader({ svg, token, exit = "lift" }: { svg: string; token: string; exit?: "lift" | "wipe" | "fade" }) {

@@ -720,12 +720,12 @@ html[data-loader="off"] .biz-loader {
 /* 1. The mark's outlines draw, staggered; 2. their fills come in; 3. the word slides out of a mask */
 .biz-loader [data-part="mark"] [pathLength] {
   animation:
-    biz-draw 0.72s cubic-bezier(0.65, 0, 0.35, 1) calc(0.1s + var(--i, 0) * (0.34s / var(--n, 1))) both,
-    biz-fill 0.45s ease-out calc(0.7s + var(--i, 0) * (0.16s / var(--n, 1))) both;
+    biz-draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) calc(0.08s + var(--i, 0) * (0.28s / var(--n, 1))) both,
+    biz-fill 0.4s ease-out calc(0.55s + var(--i, 0) * (0.12s / var(--n, 1))) both;
 }
 .biz-loader [data-part="word"] {
   transform-box: fill-box;
-  animation: biz-word 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both;
+  animation: biz-word 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
 }
 @keyframes biz-draw {
   0% {
