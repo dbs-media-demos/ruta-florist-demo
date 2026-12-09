@@ -52,7 +52,7 @@ export function floristLogo(name: string): BizLogo {
   const petals = [0, 90, 180, 270]
     .map((r) => `<path d="${petal}" transform="rotate(${r} 16 12)" fill="currentColor" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"/>`)
     .join("");
-  const width = Math.round(46 + name.length * 16.5);
+  const width = Math.round(48 + name.length * 13.6);
   return {
     svg:
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 44">` +
