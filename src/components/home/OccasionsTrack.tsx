@@ -23,10 +23,12 @@ export function OccasionsTrack({ eyebrow, title, items, cta }: { eyebrow: string
         const sec = root.current;
         if (!el || !sec) return;
         const distance = () => el.scrollWidth - window.innerWidth + 80;
+        // no GSAP pin (its spacer shifted the whole page below by thousands of px once it was made):
+        // the stage is CSS-sticky inside a section whose height globals.css (.occ) reserves up front
         const tween = gsap.to(el, {
           x: () => -distance(),
           ease: "none",
-          scrollTrigger: { trigger: sec, start: "top top", end: () => `+=${distance()}`, scrub: 0.6, pin: true, invalidateOnRefresh: true, anticipatePin: 1 },
+          scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
         });
         gsap.utils.toArray<HTMLElement>("[data-occ-img]", el).forEach((img) => {
           gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none", scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: "left right", end: "right left", scrub: true } });
@@ -41,7 +43,8 @@ export function OccasionsTrack({ eyebrow, title, items, cta }: { eyebrow: string
   );
 
   return (
-    <section ref={root} className="theme-linen relative overflow-hidden py-20 md:flex md:h-screen md:flex-col md:justify-center md:py-0">
+    <section ref={root} className="occ theme-linen relative" style={{ ["--n" as string]: items.length }}>
+      <div className="occ-stage relative overflow-hidden py-20 md:flex md:h-screen md:flex-col md:justify-center md:py-0">
       <div className="wrap md:pt-[calc(var(--header-h)+var(--ribbon-h))]">
         <p className="t-eyebrow text-accent">{eyebrow}</p>
         <h2 className="t-h2 mt-3">{title}</h2>
@@ -72,6 +75,7 @@ export function OccasionsTrack({ eyebrow, title, items, cta }: { eyebrow: string
           <p className="t-hand text-[clamp(2rem,3vw,2.8rem)] text-accent">{cta}</p>
         </li>
       </ul>
+      </div>
     </section>
   );
 }

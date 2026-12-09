@@ -50,7 +50,6 @@ export function HomeView({ locale, hero = "3d", biz = conceptBizFor(locale) }: {
         buildHref={h("builder")}
         phone={biz.phone}
         phoneDisplay={biz.phoneDisplay}
-        day={place.stops}
         copy={{
           eyebrow: place.heroEyebrow,
           line1: c.line1[locale],

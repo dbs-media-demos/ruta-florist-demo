@@ -19,7 +19,6 @@ declare global {
 }
 
 type Copy = { eyebrow: string; line1: string; line2: string; sub: string; shop: string; build: string; scroll: string; note: string; rating: string | null; call: string };
-type Stop = { time: string; label: string };
 
 const STILL = { phone: "/hero/rose-phone.webp", desktop: "/hero/rose-desktop.webp" };
 /** /v2 on a wide screen draws its rose in 2D, so the 3D still is never fetched there. */
@@ -42,7 +41,7 @@ export type HeroFx = "3d" | "2d";
  *   from above: a bud that opens on its own, then with the same scroll scene. No three.js, no WebGL.
  *   Phones get exactly what / gives them.
  */
-export function RoseHero({ locale, copy, day, shopHref, buildHref, phone, phoneDisplay, fx = "3d" }: { locale: Locale; copy: Copy; day: Stop[]; shopHref: string; buildHref: string; phone: string; phoneDisplay: string; fx?: HeroFx }) {
+export function RoseHero({ locale, copy, shopHref, buildHref, phone, phoneDisplay, fx = "3d" }: { locale: Locale; copy: Copy; shopHref: string; buildHref: string; phone: string; phoneDisplay: string; fx?: HeroFx }) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const rose = useRef<RoseHandle | Rose2DHandle | null>(null);
@@ -75,11 +74,6 @@ export function RoseHero({ locale, copy, day, shopHref, buildHref, phone, phoneD
           })
           .to(q("[data-out]"), { x: -70, opacity: 0, stagger: 0.015, duration: 0.15 }, 0.02)
           .to(q("[data-cue], [data-note]"), { opacity: 0, duration: 0.1 }, 0.02)
-          // while it opens, the bouquet's day lights up stop by stop beside it
-          .fromTo(q("[data-day]"), { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.07 }, 0.27)
-          .fromTo(q("[data-stop]"), { opacity: 0.28 }, { opacity: 1, stagger: 0.075, duration: 0.05 }, 0.3)
-          .fromTo(q("[data-stop-dot]"), { scale: 0.5, backgroundColor: "rgba(246,242,234,0.35)" }, { scale: 1, backgroundColor: "#f08a70", stagger: 0.075, duration: 0.05 }, 0.3)
-          .to(q("[data-day]"), { opacity: 0, x: -24, duration: 0.07 }, 0.62)
           // without WebGL the still carries the scene
           .to(q("[data-still]"), { scale: 1.14, duration: 0.7 }, 0)
           .fromTo(q("[data-portal]"), { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 0.2, ease: "power1.in" }, 0.8)
@@ -304,17 +298,6 @@ export function RoseHero({ locale, copy, day, shopHref, buildHref, phone, phoneD
             {copy.scroll}
           </span>
         </div>
-
-        {/* desktop scroll scene: the day from market to door (the same stops as the next section) */}
-        <ol data-day aria-hidden className="pointer-events-none absolute left-[var(--gutter)] top-1/2 z-[2] hidden -translate-y-1/2 border-l border-paper/20 opacity-0 desk:block">
-          {day.map((s) => (
-            <li key={s.time} data-stop className="relative py-4 pl-8">
-              <span data-stop-dot className="absolute left-[-0.36rem] top-[1.6rem] h-[0.7rem] w-[0.7rem] rounded-full bg-paper/35" />
-              <span className="block font-serif text-[clamp(2.4rem,3.6vw,3.5rem)] leading-none tracking-[-0.02em] text-paper">{s.time}</span>
-              <span className="mt-1 block text-sm uppercase tracking-[0.18em] text-paper/70">{s.label}</span>
-            </li>
-          ))}
-        </ol>
 
         {/* the portal: diving into the rose opens onto paper */}
         <div data-portal aria-hidden className="pointer-events-none absolute inset-0 z-[3] hidden place-items-center bg-paper [clip-path:circle(0%_at_50%_50%)] desk:grid">

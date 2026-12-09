@@ -19,8 +19,9 @@ export function HorizontalTimeline({ eyebrow, title, items }: { eyebrow: string;
         const sec = root.current;
         if (!el || !sec) return;
         const distance = () => el.scrollWidth - window.innerWidth + 120;
-        const tw = gsap.to(el, { x: () => -distance(), ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: () => `+=${distance()}`, scrub: 0.6, pin: true, invalidateOnRefresh: true } });
-        gsap.fromTo("[data-stemline]", { scaleX: 0 }, { scaleX: 1, transformOrigin: "left", ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: () => `+=${distance()}`, scrub: true } });
+        // CSS-sticky stage in a section whose height globals.css (.yrs) reserves up front: no pin spacer, no shift
+        const tw = gsap.to(el, { x: () => -distance(), ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true } });
+        gsap.fromTo("[data-stemline]", { scaleX: 0 }, { scaleX: 1, transformOrigin: "left", ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: true } });
         gsap.utils.toArray<HTMLElement>("[data-year]", el).forEach((y) =>
           gsap.fromTo(y, { yPercent: 40, opacity: 0.25 }, { yPercent: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: y, containerAnimation: tw, start: "left 90%", end: "left 50%", scrub: true } }),
         );
@@ -31,7 +32,8 @@ export function HorizontalTimeline({ eyebrow, title, items }: { eyebrow: string;
   );
 
   return (
-    <section ref={root} className="theme-linen relative overflow-hidden py-20 md:flex md:h-screen md:flex-col md:justify-center md:py-0">
+    <section ref={root} className="yrs theme-linen relative" style={{ ["--n" as string]: items.length }}>
+      <div className="yrs-stage relative overflow-hidden py-20 md:flex md:h-screen md:flex-col md:justify-center md:py-0">
       <div className="wrap md:absolute md:inset-x-0 md:top-[calc(var(--header-h)+var(--ribbon-h)+2rem)]">
         <p className="t-eyebrow text-accent">{eyebrow}</p>
         <h2 className="t-h2 mt-3">{title}</h2>
@@ -53,6 +55,7 @@ export function HorizontalTimeline({ eyebrow, title, items }: { eyebrow: string;
             </li>
           ))}
         </ol>
+      </div>
       </div>
     </section>
   );
