@@ -74,7 +74,7 @@ export function HomeView({ locale, hero = "3d", biz = conceptBizFor(locale) }: {
       </Later>
 
       <Later id="best">
-        <section className="theme-paper pb-24 md:pb-32">
+        <section className="theme-paper pb-10 md:pb-32">
           <div className="wrap">
             <p className="t-eyebrow text-accent">{home.bestsellers.eyebrow[locale]}</p>
             <SplitReveal className="t-h2 mt-4 max-w-3xl">{place.bestTitle}</SplitReveal>

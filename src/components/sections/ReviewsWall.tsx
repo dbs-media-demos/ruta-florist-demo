@@ -60,7 +60,7 @@ export function ReviewsWall({ locale, eyebrow, title, biz }: { locale: Locale; e
   });
   const rating = biz.preview ? biz.rating : ratingSummary;
   return (
-    <section className="theme-paper overflow-hidden py-24 md:py-36">
+    <section className="theme-paper overflow-hidden pb-16 pt-12 md:py-36">
       <div className="wrap flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
           <p className="t-eyebrow text-accent">{eyebrow}</p>

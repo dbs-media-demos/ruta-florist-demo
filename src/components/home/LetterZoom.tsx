@@ -19,7 +19,7 @@ function holeIndex(word: string) {
  * Scrolling flies the camera into the stroke of the "o" until the studio fills the screen,
  * then the story card rises over it. Phones and reduced motion: the studio photo with the card on it, no pin.
  */
-export function LetterZoom({ word, eyebrow, title, text, link, href, image, charIndex = holeIndex(word), caption }: { word: string; eyebrow: string; title: string; text: string; link: string; href: string; image: string; charIndex?: number; caption: string }) {
+export function LetterZoom({ word, eyebrow, title, text, link, href, image, charIndex = holeIndex(word), caption, phoneImage = "/images/studio/workspace.jpg" }: { word: string; eyebrow: string; title: string; text: string; link: string; href: string; image: string; charIndex?: number; caption: string; phoneImage?: string }) {
   const root = useRef<HTMLElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const textEl = useRef<SVGTextElement>(null);
@@ -77,8 +77,10 @@ export function LetterZoom({ word, eyebrow, title, text, link, href, image, char
     <section ref={root} data-header-dark className="relative desk:h-[280vh]">
       <div className="relative h-[100svh] overflow-hidden desk:sticky desk:top-0">
         <div data-studio className="absolute inset-0">
-          <Image src={image} alt="" fill sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-ink/15" />
+          <Image src={image} alt="" fill sizes="100vw" className="hidden object-cover lg:block" />
+          {/* phones: a bright, sharp shot of the workbench by the window, the bench above the story card */}
+          <Image src={phoneImage} alt="" fill sizes="100vw" quality={75} className="object-cover object-[50%_22%] lg:hidden" />
+          <div className="absolute inset-0 bg-ink/15 max-lg:bg-ink/0" />
         </div>
         {near && (
         <svg ref={svg} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full will-change-transform" aria-hidden>
@@ -94,7 +96,7 @@ export function LetterZoom({ word, eyebrow, title, text, link, href, image, char
         </svg>
         )}
         {!near && <div aria-hidden className="absolute inset-0 hidden bg-ink desk:block" />}
-        <div data-word-caption className="wrap pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)+var(--ribbon-h)+1.5rem)] flex justify-between text-paper/80">
+        <div data-word-caption className="wrap pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)+var(--ribbon-h)+1.5rem)] hidden justify-between text-paper/80 lg:flex">
           <p className="t-eyebrow">{eyebrow}</p>
           <p className="t-eyebrow">{caption}</p>
         </div>

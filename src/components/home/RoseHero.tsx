@@ -253,18 +253,23 @@ export function RoseHero({ locale, copy, day, shopHref, buildHref, phone, phoneD
               data-note
               aria-hidden
               className={clsx(
-                "absolute bottom-[8%] left-[2%] w-[8.5rem] text-blush/90 lg:bottom-auto lg:w-[12rem] lg:rotate-[-4deg]",
+                "absolute hidden w-[12rem] rotate-[-4deg] text-blush/90 lg:block",
                 fx === "2d" ? "lg:left-[78%] lg:top-[70%]" : "lg:left-[60%] lg:top-[56%]",
               )}
             >
-              <svg width="54" height="26" viewBox="0 0 54 26" className="mb-1.5 -scale-x-100 rotate-180 text-blush/70 max-lg:ml-10 max-lg:rotate-[200deg] max-lg:scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+              <svg width="54" height="26" viewBox="0 0 54 26" className="mb-1.5 -scale-x-100 rotate-180 text-blush/70" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
                 <path d="M2 4c14 2 30 6 46 17M48 21l-7-1M48 21l-1-7" strokeLinecap="round" />
               </svg>
-              {/* phones keep to the two text fonts; desktop writes it by hand */}
-              <span className="block text-[0.68rem] font-semibold uppercase leading-snug tracking-[0.16em] lg:hidden">{copy.note}</span>
-              <span className="t-hand hidden text-[1.75rem] leading-tight lg:block">{copy.note}</span>
+              <span className="t-hand block text-[1.75rem] leading-tight">{copy.note}</span>
             </p>
           </div>
+          {/* phones: the note sits under the rose, never on it (and keeps to the two text fonts) */}
+          <p aria-hidden className="relative z-[2] -mt-1 flex items-center gap-1.5 self-end text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-blush/80 lg:hidden">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+              <path d="M13 13 3.5 3.5M3.5 3.5v6M3.5 3.5h6" strokeLinecap="round" />
+            </svg>
+            {copy.note}
+          </p>
 
           {copy.rating && (
             <div data-out className="relative z-[2] mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.95rem] text-paper/85 lg:mt-9">

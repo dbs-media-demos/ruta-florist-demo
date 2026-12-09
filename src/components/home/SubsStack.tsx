@@ -26,10 +26,9 @@ export function SubsStack({ eyebrow, title, plans, perDelivery, save, cta, href 
           scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 20%", scrub: true },
         });
       });
+      // the saving is pressed on like a stamp as its card arrives (the real number from the start, never counting up)
       gsap.utils.toArray<HTMLElement>("[data-saving]", root.current).forEach((el) => {
-        const target = Number(el.dataset.saving);
-        const o = { v: 0 };
-        gsap.to(o, { v: target, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 85%", once: true }, onUpdate: () => (el.textContent = `−${Math.round(o.v)}%`) });
+        gsap.from(el, { scale: 1.35, rotate: -8, opacity: 0, duration: 0.7, ease: "back.out(2.2)", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
       });
     },
     { scope: root },
@@ -62,7 +61,7 @@ export function SubsStack({ eyebrow, title, plans, perDelivery, save, cta, href 
                     <p className="text-sm text-muted">{perDelivery}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-serif text-5xl text-accent" data-saving={p.saving}>
+                    <p className="origin-right font-serif text-5xl text-accent" data-saving={p.saving}>
                       −{p.saving}%
                     </p>
                     <p className="text-sm text-muted">{save}</p>

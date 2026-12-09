@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import clsx from "clsx";
 import { gsap, useGSAP, deskMotion } from "@/lib/gsap";
 import { ScrubWords } from "@/components/ui/Reveal";
 
@@ -71,10 +72,17 @@ export function TodayRoute({ eyebrow, text, stops, stats }: { eyebrow: string; t
             {stops.map((s, i) => (
               <li
                 key={s.time}
-                className="absolute -translate-x-1/2 text-center"
+                // phones: the first and last labels lean inwards so they never run off the screen
+                className={clsx("absolute text-center md:-translate-x-1/2", i === 0 ? "max-md:text-left" : i === stops.length - 1 ? "max-md:-translate-x-full max-md:text-right" : "max-md:-translate-x-1/2")}
                 style={{ left: `${[3.3, 38, 72, 96.5][i]}%`, top: `${[66, 52, 18, 54][i]}%` }}
               >
-                <span data-stop className="mx-auto block h-3.5 w-3.5 rounded-full border-2 border-paper bg-ink shadow-[0_0_0_4px_var(--paper)]" />
+                <span
+                  data-stop
+                  className={clsx(
+                    "block h-3.5 w-3.5 rounded-full border-2 border-paper bg-ink shadow-[0_0_0_4px_var(--paper)]",
+                    i === 0 ? "max-md:-ml-[7px] md:mx-auto" : i === stops.length - 1 ? "max-md:-mr-[7px] max-md:ml-auto md:mx-auto" : "mx-auto",
+                  )}
+                />
                 <span className="t-price mt-3 block text-sm md:text-lg">{s.time}</span>
                 <span className="block whitespace-nowrap text-[0.7rem] text-muted md:text-sm">{s.label}</span>
               </li>
