@@ -1,9 +1,9 @@
 "use client";
 
+import { useMoney } from "@/components/preview/BizContext";
 import { useRef } from "react";
 import Link from "next/link";
 import { gsap, useGSAP, deskMotion } from "@/lib/gsap";
-import { formatRsd } from "@/lib/format";
 import { BouquetStage, type StagedStem } from "@/components/builder/BouquetStage";
 
 const DEMO: StagedStem[] = [
@@ -20,6 +20,7 @@ const PRICES = [190, 150, 250, 190, 290, 290, 350, 690];
 
 /** Scene 6: stems fly in from all sides and settle into the wrap while the price counts up. */
 export function BuilderAssembly({ eyebrow, title, text, cta, href }: { eyebrow: string; title: string; text: string; cta: string; href: string }) {
+  const formatRsd = useMoney();
   const root = useRef<HTMLElement>(null);
   const price = useRef<HTMLSpanElement>(null);
 

@@ -11,6 +11,7 @@ import { Logo } from "@/components/brand/Logo";
 import { bagCount, ui, useBag, useUI, useWishlist } from "@/lib/commerce/store";
 import { CutoffLine } from "./Countdown";
 import { lockScroll } from "./SmoothScroll";
+import { useBiz, useMoney } from "@/components/preview/BizContext";
 
 export type NavItem = { key: string; label: string; href: string; image?: string; note?: string };
 
@@ -32,6 +33,10 @@ type Props = {
 
 export function Header(p: Props) {
   const d = getDictionary(p.locale);
+  const biz = useBiz();
+  const money = useMoney();
+  const name = biz.preview ? biz.shortName : "Ruta";
+  const logo = biz.preview && biz.logo ? biz.logo.svg : undefined;
   const pathname = usePathname();
   const bag = useBag();
   const wish = useWishlist();
@@ -45,7 +50,8 @@ export function Header(p: Props) {
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstMenuLink = useRef<HTMLAnchorElement>(null);
   // /v2 (the homepage without 3D) is a homepage too: its hero runs under the header
-  const isHome = pathname === p.homeHref || pathname === `${p.homeHref.replace(/\/$/, "")}/v2`;
+  // a preview is only ever its homepage (/for/<token> and /for/<token>/v2)
+  const isHome = biz.preview || pathname === p.homeHref || pathname === `${p.homeHref.replace(/\/$/, "")}/v2`;
   const count = bagCount(bag);
 
   // Dark sections under the header ([data-header-dark]) flip it to light-on-ink. Opaque either way: nothing shows through.
@@ -114,7 +120,7 @@ export function Header(p: Props) {
       <header className="fixed inset-x-0 top-0 z-[150]" onMouseLeave={closeMega}>
         <div className="flex h-[var(--ribbon-h)] items-center justify-center bg-ink px-4 text-[0.78rem] font-medium text-paper">
           <CutoffLine locale={p.locale} />
-          <span className="ml-3 hidden text-paper/70 lg:inline">· {d.shop.marquee[0]}</span>
+          <span className="ml-3 hidden text-paper/70 lg:inline">· {biz.preview ? (p.locale === "sr" ? `Besplatna dostava u centru preko ${money(6000)}` : `Free downtown delivery over ${money(6000)}`) : d.shop.marquee[0]}</span>
         </div>
         <div
           className={clsx(
@@ -173,8 +179,8 @@ export function Header(p: Props) {
               </ul>
             </nav>
 
-            <Link href={p.homeHref} aria-label="Ruta, početna" className="justify-self-center text-[1.05rem] md:text-[1.2rem]">
-              <Logo />
+            <Link href={p.homeHref} aria-label={p.locale === "sr" ? `${name}, početna` : `${name}, home`} className="min-w-0 justify-self-center text-[1.05rem] md:text-[1.2rem]">
+              <Logo name={name} svg={logo} />
             </Link>
 
             <div className="flex items-center justify-end gap-0.5">
@@ -184,14 +190,17 @@ export function Header(p: Props) {
                   <path d="M13.5 13.5L19 19" />
                 </svg>
               </button>
-              <a
-                href={altHref}
-                hrefLang={p.locale === "sr" ? "en" : "sr"}
-                aria-label={d.lang.label}
-                className="hidden h-11 items-center rounded-full px-3 text-[0.8rem] font-semibold tracking-[0.08em] hover:bg-current/5 sm:flex"
-              >
-                {p.locale === "sr" ? "EN" : "SR"}
-              </a>
+              {/* a lead's preview is in their language only: no button may lead to the concept site */}
+              {!biz.preview && (
+                <a
+                  href={altHref}
+                  hrefLang={p.locale === "sr" ? "en" : "sr"}
+                  aria-label={d.lang.label}
+                  className="hidden h-11 items-center rounded-full px-3 text-[0.8rem] font-semibold tracking-[0.08em] hover:bg-current/5 sm:flex"
+                >
+                  {p.locale === "sr" ? "EN" : "SR"}
+                </a>
+              )}
               <Link href={p.wishlistHref} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-current/5 sm:grid" aria-label={`${d.wish.title} (${wish.items.length})`}>
                 <svg width="20" height="19" viewBox="0 0 24 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6">
                   <path d="M12 20.5S2 14.4 2 7.6A5.1 5.1 0 0 1 12 5a5.1 5.1 0 0 1 10 2.6c0 6.8-10 12.9-10 12.9Z" />
@@ -294,7 +303,7 @@ export function Header(p: Props) {
         className={clsx("theme-ink fixed inset-0 z-[220] flex flex-col transition-[clip-path] duration-700 ease-[var(--ease-in-out-quart)] lg:hidden", menu ? "[clip-path:circle(150%_at_2rem_4rem)]" : "pointer-events-none invisible [clip-path:circle(0%_at_2rem_4rem)]")}
       >
         <div className="wrap flex h-[calc(var(--header-h)+var(--ribbon-h))] items-center justify-between pt-[var(--ribbon-h)]">
-          <Logo className="text-[1.05rem]" />
+          <Logo className="text-[1.05rem]" name={name} svg={logo} />
           <button type="button" onClick={() => setMenu(false)} className="grid h-11 w-11 place-items-center rounded-full border border-line" aria-label={d.menu.close}>
             ×
           </button>
@@ -314,9 +323,11 @@ export function Header(p: Props) {
             <a href={`tel:${p.phone}`} className="btn btn-ghost">
               {d.cta.call} · {p.phoneDisplay}
             </a>
-            <a href={altHref} hrefLang={p.locale === "sr" ? "en" : "sr"} className="btn btn-ghost">
-              {d.lang.switch}
-            </a>
+            {!biz.preview && (
+              <a href={altHref} hrefLang={p.locale === "sr" ? "en" : "sr"} className="btn btn-ghost">
+                {d.lang.switch}
+              </a>
+            )}
           </div>
         </nav>
       </div>

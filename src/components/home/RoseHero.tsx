@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-type Copy = { eyebrow: string; line1: string; line2: string; sub: string; shop: string; build: string; scroll: string; note: string; rating: string; call: string };
+type Copy = { eyebrow: string; line1: string; line2: string; sub: string; shop: string; build: string; scroll: string; note: string; rating: string | null; call: string };
 type Stop = { time: string; label: string };
 
 const STILL = { phone: "/hero/rose-phone.webp", desktop: "/hero/rose-desktop.webp" };
@@ -266,11 +266,13 @@ export function RoseHero({ locale, copy, day, shopHref, buildHref, phone, phoneD
             </p>
           </div>
 
-          <div data-out className="relative z-[2] mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.95rem] text-paper/85 lg:mt-9">
-            <Stars n={5} size={15} />
-            <span>{copy.rating}</span>
-          </div>
-          <div data-out className="relative z-[2] mt-4 flex flex-wrap gap-2 sm:gap-2.5 lg:gap-3">
+          {copy.rating && (
+            <div data-out className="relative z-[2] mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.95rem] text-paper/85 lg:mt-9">
+              <Stars n={5} size={15} />
+              <span>{copy.rating}</span>
+            </div>
+          )}
+          <div data-out className={clsx("relative z-[2] mt-4 flex flex-wrap gap-2 sm:gap-2.5 lg:gap-3", !copy.rating && "lg:mt-9")}>
             <Link href={shopHref} className="btn btn-accent max-sm:!px-5">
               {copy.shop} <span aria-hidden className="max-[389px]:hidden">→</span>
             </Link>

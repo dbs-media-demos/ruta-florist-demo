@@ -2,10 +2,15 @@ import type { Localized } from "@/lib/i18n";
 import type { CategoryId, Review } from "@/lib/commerce/types";
 
 /** Fictional Google-style reviews of the studio (first name + initial, real Belgrade details). */
-export const storeReviews: (Review & { tag: Localized<string> })[] = [
+/**
+ * `plain`: the same review without the concept's places or name, for a lead's preview (their town goes
+ * where the reviewer's neighbourhood was).
+ */
+export const storeReviews: (Review & { tag: Localized<string>; plain?: Localized<string> })[] = [
   {
     id: "g1", name: "Jelena M.", area: "Vračar", rating: 5, date: "2026-09-21",
     tag: { sr: "Rođendan", en: "Birthday" },
+    plain: { sr: "Naručila sam u 13:40 iz kancelarije, buket je stigao mami na drugi kraj grada pre pet. Na kartici moj rukopis, kao da sam ga sama pisala. Ovo je nova omiljena cvećara.", en: "Ordered at 1:40 pm from the office and the bouquet reached my mum across town before five. The card looked handwritten, as if I'd written it myself. New favourite florist." },
     text: {
       sr: "Naručila sam u 13:40 iz kancelarije, buket je stigao mami na Crveni krst pre pet. Na kartici moj rukopis, kao da sam ga sama pisala. Ovo je nova omiljena cvećara.",
       en: "Ordered at 1:40 pm from the office and the bouquet reached my mum in Crveni krst before five. The card looked handwritten, as if I'd written it myself. New favourite florist.",
@@ -22,6 +27,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g3", name: "Ana K.", area: "Beč → Zemun", rating: 5, date: "2026-09-02",
     tag: { sr: "Iz inostranstva", en: "From abroad" },
+    plain: { sr: "Živim u inostranstvu, a baka mi je ovde. Platila sam karticom, dobila fotografiju buketa pre isporuke. Baka je zvala sva u suzama.", en: "I live abroad and my grandmother lives here. Paid by card and got a photo of the bouquet before it left. Grandma called me in tears." },
     text: {
       sr: "Živim u Beču i bake su mi u Zemunu. Platila sam karticom na engleskom sajtu, dobila fotografiju buketa pre isporuke. Baka je zvala sva u suzama.",
       en: "I live in Vienna and my grandmother is in Zemun. Paid by card on the English site and got a photo of the bouquet before it left. Grandma called me in tears.",
@@ -30,6 +36,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g4", name: "Stefan R.", area: "Dorćol", rating: 5, date: "2026-08-27",
     tag: { sr: "Izvinjenje", en: "Apology" },
+    plain: { sr: "Trebalo mi je izvinjenje, i to brzo. Tri ruže, kratka poruka, i za sat vremena bile su na njenim vratima. Radi.", en: "I needed an apology, and fast. Three roses, a short note, and an hour later they were at her door. It works." },
     text: {
       sr: "Trebalo mi je izvinjenje, i to brzo. Tri ruže, kratka poruka, i za sat vremena bile su na Cara Dušana. Radi.",
       en: "I needed an apology, and fast. Three roses, a short note, and an hour later they were on Cara Dušana. It works.",
@@ -38,6 +45,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g5", name: "Milica T.", area: "Banovo brdo", rating: 5, date: "2026-08-19",
     tag: { sr: "Beba", en: "New baby" },
+    plain: { sr: "Bela hortenzija za porodilište, uz balone. Sve je bilo nežno spakovano, a cveće je trajalo dve nedelje.", en: "A white hydrangea for the maternity ward, with balloons. Beautifully wrapped and the flowers lasted two weeks." },
     text: {
       sr: "Bela hortenzija za porodilište u Narodnom frontu, uz balone. Sve je bilo nežno spakovano, a cveće je trajalo dve nedelje.",
       en: "A white hydrangea for the maternity ward, with balloons. Beautifully wrapped and the flowers lasted two weeks.",
@@ -54,6 +62,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g7", name: "Ivana S.", area: "Voždovac", rating: 4, date: "2026-07-30",
     tag: { sr: "Saučešće", en: "Sympathy" },
+    plain: { sr: "Hvala na mirnom i taktičnom pristupu. Bele ruže su stigle na vreme na groblje. Jedina zamerka: želela bih više opcija za venac.", en: "Thank you for the calm, tactful approach. The white roses arrived on time at the cemetery. My only wish: more wreath options." },
     text: {
       sr: "Hvala na mirnom i taktičnom pristupu. Bele ruže su stigle na vreme na Novo groblje. Jedina zamerka: želela bih više opcija za venac.",
       en: "Thank you for the calm, tactful approach. The white roses arrived on time at Novo groblje. My only wish: more wreath options.",
@@ -70,6 +79,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g9", name: "Sara L.", area: "Senjak", rating: 5, date: "2026-07-10",
     tag: { sr: "Venčanje", en: "Wedding" },
+    plain: { sr: "Radili su cveće za naše venčanje. Od bidermajera do stolova, sve u breskvi i beloj. Gosti i dalje pitaju ko je radio aranžmane.", en: "They did the flowers for our wedding. From the bridal bouquet to the tables, all peach and white. Guests still ask who did the arrangements." },
     text: {
       sr: "Ruta je radila cveće za naše venčanje na Adi. Od bidermajera do stolova, sve u breskvi i beloj. Gosti i dalje pitaju ko je radio aranžmane.",
       en: "Ruta did the flowers for our wedding at Ada. From the bridal bouquet to the tables, all peach and white. Guests still ask who did the arrangements.",
@@ -78,6 +88,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g10", name: "Petar J.", area: "Karaburma", rating: 5, date: "2026-06-29",
     tag: { sr: "Brza dostava", en: "Fast delivery" },
+    plain: { sr: "Zaboravio sam imendan. Poručio u 13:55, odbrojavanje na sajtu me spasilo. Stiglo do 18h.", en: "Forgot my sister's birthday. Ordered at 1:55 pm and the countdown on the site saved me. Delivered by 6 pm." },
     text: {
       sr: "Zaboravio sam imendan. Poručio u 13:55, odbrojavanje na sajtu me spasilo. Stiglo do 18h.",
       en: "Forgot a name day. Ordered at 1:55 pm and the countdown on the site saved me. Delivered by 6 pm.",
@@ -86,6 +97,7 @@ export const storeReviews: (Review & { tag: Localized<string> })[] = [
   {
     id: "g11", name: "Tamara N.", area: "Čubura", rating: 5, date: "2026-06-12",
     tag: { sr: "Atelje", en: "Studio" },
+    plain: { sr: "Svratila sam u atelje. Devojke su mi za pet minuta složile buket od onoga što je tog jutra stiglo. Mirisno i lepo.", en: "Dropped by the studio. In five minutes they put together a bouquet from what had arrived that morning. Fragrant and lovely." },
     text: {
       sr: "Svratila sam u atelje u Strahinjića bana. Devojke su mi za pet minuta složile buket od onoga što je tog jutra stiglo. Mirisno i lepo.",
       en: "Dropped by the studio on Strahinjića bana. In five minutes they put together a bouquet from what had arrived that morning. Fragrant and lovely.",

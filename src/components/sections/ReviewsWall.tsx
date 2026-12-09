@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { storeReviews, ratingSummary } from "@/content/reviews";
 import { formatDate } from "@/lib/format";
+import { areasOf, num, type Biz } from "@/lib/biz-core";
 
 function Stars({ n, size = 14 }: { n: number; size?: number }) {
   return (
@@ -16,20 +17,20 @@ function Stars({ n, size = 14 }: { n: number; size?: number }) {
 
 export { Stars };
 
-export function ReviewCard({ r, locale }: { r: (typeof storeReviews)[number]; locale: Locale }) {
+export function ReviewCard({ r, locale, preview, area }: { r: (typeof storeReviews)[number]; locale: Locale; preview?: boolean; area?: string }) {
   return (
     <figure className="flex h-full w-[min(82vw,24rem)] shrink-0 flex-col rounded-[1.5rem] border border-line bg-surface p-6">
       <div className="flex items-center justify-between">
         <Stars n={r.rating} />
         <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[0.7rem] font-semibold">{r.tag[locale]}</span>
       </div>
-      <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed">“{r.text[locale]}”</blockquote>
+      <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed">“{((preview && r.plain) || r.text)[locale]}”</blockquote>
       <figcaption className="mt-5 flex items-center gap-3 text-sm">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-moss font-semibold text-paper">{r.name[0]}</span>
         <span>
           <span className="block font-semibold">{r.name}</span>
           <span className="text-muted">
-            {r.area} · {formatDate(new Date(r.date), locale, { day: "numeric", month: "short", year: "numeric" })}
+            {area ?? r.area} · {formatDate(new Date(r.date), locale, { day: "numeric", month: "short", year: "numeric" })}
           </span>
         </span>
       </figcaption>
@@ -38,15 +39,17 @@ export function ReviewCard({ r, locale }: { r: (typeof storeReviews)[number]; lo
 }
 
 /** Google-style rating plus two rows of reviews drifting in opposite directions (desktop); on phones each row is a swipeable strip. */
-export function ReviewsWall({ locale, eyebrow, title }: { locale: Locale; eyebrow: string; title: string }) {
+export function ReviewsWall({ locale, eyebrow, title, biz }: { locale: Locale; eyebrow: string; title: string; biz: Biz }) {
   const rows = [storeReviews.slice(0, 6), storeReviews.slice(6)];
+  const areas = areasOf(biz);
+  const rating = biz.preview ? biz.rating : ratingSummary;
   return (
     <section className="theme-paper overflow-hidden py-24 md:py-36">
       <div className="wrap flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
           <p className="t-eyebrow text-accent">{eyebrow}</p>
           <h2 className="t-h2 mt-4 max-w-2xl">{title}</h2>
-          <p className="mt-4 text-sm text-muted">{locale === "sr" ? "Primeri utisaka za ovaj koncept sajt." : "Sample reviews for this concept site."}</p>
+          <p className="mt-4 text-sm text-muted">{biz.preview ? (locale === "sr" ? "Primeri utisaka. Na vašem sajtu stoje vaši pravi utisci sa Google-a." : "Sample reviews. Your site shows your real Google reviews.") : locale === "sr" ? "Primeri utisaka za ovaj koncept sajt." : "Sample reviews for this concept site."}</p>
         </div>
         <div className="flex items-center gap-5 rounded-[1.5rem] border border-line bg-surface p-5">
           <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden>
@@ -57,10 +60,10 @@ export function ReviewsWall({ locale, eyebrow, title }: { locale: Locale; eyebro
           </svg>
           <div>
             <p className="flex items-center gap-2">
-              <span className="font-serif text-3xl">{ratingSummary.value.toFixed(1).replace(".", locale === "sr" ? "," : ".")}</span>
+              <span className="font-serif text-3xl">{rating ? num({ lang: locale }, rating.value) : "Google"}</span>
               <Stars n={5} size={16} />
             </p>
-            <p className="text-sm text-muted">{locale === "sr" ? `${ratingSummary.count} Google utisaka` : `${ratingSummary.count} Google reviews`}</p>
+            <p className="text-sm text-muted">{rating ? (locale === "sr" ? `${rating.count} Google utisaka` : `${rating.count} Google reviews`) : locale === "sr" ? "Vaši utisci sa Google-a, ovde" : "Your Google reviews, shown here"}</p>
           </div>
         </div>
       </div>
@@ -70,7 +73,7 @@ export function ReviewsWall({ locale, eyebrow, title }: { locale: Locale; eyebro
             <ul className="marquee gap-5 pl-5" style={{ ["--marquee-d" as string]: `${55 + i * 12}s`, animationDirection: i ? "reverse" : "normal" }}>
               {[...row, ...row].map((r, k) => (
                 <li key={`${r.id}-${k}`} aria-hidden={k >= row.length} className="h-auto max-md:snap-start">
-                  <ReviewCard r={r} locale={locale} />
+                  <ReviewCard r={r} locale={locale} preview={biz.preview} area={biz.preview ? areas[k % Math.max(areas.length, 1)] : undefined} />
                 </li>
               ))}
             </ul>

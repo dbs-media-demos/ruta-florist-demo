@@ -1,11 +1,11 @@
 "use client";
 
+import { useMoney } from "@/components/preview/BizContext";
 import { useDeferredValue, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale, Localized } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dictionary";
-import { formatRsd } from "@/lib/format";
 import { ui, useUI } from "@/lib/commerce/store";
 import { Dialog, CloseButton } from "@/components/ui/Dialog";
 
@@ -21,6 +21,7 @@ const norm = (s: string) =>
 
 /** Instant search with thumbnails, prices and helpful suggestions when nothing matches. */
 export function SearchOverlay({ locale, items }: { locale: Locale; items: SearchItem[] }) {
+  const formatRsd = useMoney();
   const d = getDictionary(locale).search;
   const { search } = useUI();
   const [q, setQ] = useState("");

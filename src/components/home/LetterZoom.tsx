@@ -5,12 +5,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { gsap, useGSAP, deskMotion } from "@/lib/gsap";
 
+/** The letter the camera flies into: the first one with a hole big enough to see the studio through. */
+function holeIndex(word: string) {
+  for (const ch of "oaedbqpgOADBQPR") {
+    const i = word.indexOf(ch);
+    if (i >= 0) return i;
+  }
+  return Math.floor(word.length / 2);
+}
+
 /**
  * Scene 5: the word "Dorćol" is cut out of a garden-green wall with the studio behind it.
  * Scrolling flies the camera into the stroke of the "o" until the studio fills the screen,
  * then the story card rises over it. Phones and reduced motion: the studio photo with the card on it, no pin.
  */
-export function LetterZoom({ word, eyebrow, title, text, link, href, image, charIndex = 1, caption = "Strahinjića bana 19" }: { word: string; eyebrow: string; title: string; text: string; link: string; href: string; image: string; charIndex?: number; caption?: string }) {
+export function LetterZoom({ word, eyebrow, title, text, link, href, image, charIndex = holeIndex(word), caption }: { word: string; eyebrow: string; title: string; text: string; link: string; href: string; image: string; charIndex?: number; caption: string }) {
   const root = useRef<HTMLElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const textEl = useRef<SVGTextElement>(null);
@@ -76,7 +85,7 @@ export function LetterZoom({ word, eyebrow, title, text, link, href, image, char
           <defs>
             <mask id="dorcol-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
               <rect width="1600" height="900" fill="#fff" />
-              <text ref={textEl} x="800" y="600" textAnchor="middle" fontSize="430" fill="#000" style={{ fontFamily: "var(--font-gloock), Georgia, serif", letterSpacing: "-0.04em" }}>
+              <text ref={textEl} x="800" y="600" textAnchor="middle" fontSize={Math.min(430, Math.round(3000 / Math.max(word.length, 1)))} fill="#000" style={{ fontFamily: "var(--font-gloock), Georgia, serif", letterSpacing: "-0.04em" }}>
                 {word}
               </text>
             </mask>

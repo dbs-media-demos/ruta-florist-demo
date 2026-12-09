@@ -1,15 +1,16 @@
 "use client";
 
+import { useMoney } from "@/components/preview/BizContext";
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap, useGSAP, deskMotion } from "@/lib/gsap";
-import { formatRsd } from "@/lib/format";
 
 type Plan = { id: string; name: string; every: string; price: number; saving: number; note: string; image: string };
 
 /** Scene 8: subscription plans as cards that stack on top of each other as you scroll (desktop; a plain stack on phones). */
 export function SubsStack({ eyebrow, title, plans, perDelivery, save, cta, href }: { eyebrow: string; title: string; plans: Plan[]; perDelivery: string; save: string; cta: string; href: string }) {
+  const formatRsd = useMoney();
   const root = useRef<HTMLElement>(null);
 
   useGSAP(

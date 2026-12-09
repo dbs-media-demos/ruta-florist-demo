@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoney } from "@/components/preview/BizContext";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import clsx from "clsx";
 import type { Locale } from "@/lib/i18n";
 import type { CartLine, ProductLite } from "@/lib/commerce/types";
 import { getDictionary } from "@/i18n/dictionary";
-import { formatDate, formatRsd, slotLabel } from "@/lib/format";
+import { formatDate, slotLabel } from "@/lib/format";
 import { checkout } from "@/lib/commerce/mock-checkout";
 import { removeLine, restoreLine, setPromo, setQty, ui, useBag } from "@/lib/commerce/store";
 import { zoneById } from "@/content/zones";
@@ -19,6 +20,7 @@ const productHref = (locale: Locale, l: CartLine) => (l.slug[locale] ? `${locale
 
 /** Free-delivery progress in central zones. */
 export function FreeShipBar({ locale, subtotal }: { locale: Locale; subtotal: number }) {
+  const formatRsd = useMoney();
   const d = getDictionary(locale).bag;
   const pct = Math.min(100, (subtotal / delivery.freeOver) * 100);
   const missing = Math.max(0, delivery.freeOver - subtotal);
@@ -194,6 +196,7 @@ export function PromoField({ locale }: { locale: Locale }) {
 }
 
 export function Totals({ locale, zoneId, className }: { locale: Locale; zoneId?: string; className?: string }) {
+  const formatRsd = useMoney();
   const d = getDictionary(locale).bag;
   const bag = useBag();
   const zone = zoneId ?? bag.delivery?.zone;
@@ -246,6 +249,7 @@ export function DeliverySummary({ locale }: { locale: Locale }) {
 
 /** Small add-on rail ("goes nicely with"). */
 export function CrossSells({ locale, items }: { locale: Locale; items: ProductLite[] }) {
+  const formatRsd = useMoney();
   const d = getDictionary(locale).bag;
   const bag = useBag();
   const shown = items.filter((p) => !bag.lines.some((l) => l.productId === p.id)).slice(0, 3);

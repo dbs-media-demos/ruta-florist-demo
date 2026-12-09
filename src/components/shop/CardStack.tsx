@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoney } from "@/components/preview/BizContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,6 @@ import type { Locale } from "@/lib/i18n";
 import type { ProductLite } from "@/lib/commerce/types";
 import { getDictionary } from "@/i18n/dictionary";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { formatRsd } from "@/lib/format";
 import { productPath } from "./ProductCard";
 
 /**
@@ -16,6 +16,7 @@ import { productPath } from "./ProductCard";
  * card to the back; tap "turn" to flip it over for the flower's meaning, care and sale price.
  */
 export function CardStack({ items, locale, tone = "light" }: { items: ProductLite[]; locale: Locale; tone?: "light" | "dark" }) {
+  const formatRsd = useMoney();
   const d = getDictionary(locale);
   const [order, setOrder] = useState(() => items.map((_, i) => i));
   const [flipped, setFlipped] = useState(false);

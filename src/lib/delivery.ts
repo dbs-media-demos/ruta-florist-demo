@@ -1,9 +1,12 @@
 import { delivery } from "./site";
 
-/** Belgrade wall-clock parts for a given instant. */
-export function belgradeNow(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Belgrade",
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/** Wall-clock parts for a given instant in the shop's timezone (Belgrade, or a preview lead's own). */
+export function belgradeNow(now = new Date(), timeZone = "Europe/Belgrade") {
+  let clock = clocks.get(timeZone);
+  if (!clock) clocks.set(timeZone, (clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -12,7 +15,8 @@ export function belgradeNow(now = new Date()) {
     second: "2-digit",
     weekday: "short",
     hour12: false,
-  }).formatToParts(now);
+  })));
+  const parts = clock.formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const hour = Number(get("hour")) % 24;
   return {
@@ -33,8 +37,8 @@ const addDays = (iso: string, n: number) => {
 export const weekdayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 
 /** The live "Order by 14:00 for delivery today" state. */
-export function cutoffState(now = new Date()) {
-  const b = belgradeNow(now);
+export function cutoffState(now = new Date(), timeZone?: string) {
+  const b = belgradeNow(now, timeZone);
   const secondsNow = b.hour * 3600 + b.minute * 60 + b.second;
   const cutoff = delivery.cutoffHour * 3600;
   const sunday = b.weekday === 0;

@@ -7,7 +7,7 @@ import { ScrubWords } from "@/components/ui/Reveal";
 const PATH = "M40 150 C 210 30, 360 210, 540 112 S 860 24, 1000 118 S 1130 176, 1160 120";
 
 type Stop = { time: string; label: string };
-type Stat = { value: number; suffix: string; label: string };
+type Stat = { value: string; suffix: string; label: string };
 
 /** Scene 1: the day of a bouquet. A dotted route draws itself while a little bike rides it. */
 export function TodayRoute({ eyebrow, text, stops, stats }: { eyebrow: string; text: string; stops: Stop[]; stats: Stat[] }) {
@@ -27,21 +27,7 @@ export function TodayRoute({ eyebrow, text, stops, stats }: { eyebrow: string; t
         const angle = (Math.atan2(p2.y - p.y, p2.x - p.x) * 180) / Math.PI;
         bike.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle * 0.35})`);
       };
-      // counters
-      (q("[data-count]") as HTMLElement[]).forEach((c) => {
-        const target = Number(c.dataset.count);
-        const dec = target % 1 ? 1 : 0;
-        const o = { v: 0 };
-        if (!deskMotion()) return; // phones: the real numbers, no counting
-        c.textContent = (0).toFixed(dec);
-        gsap.to(o, {
-          v: target,
-          duration: 1.8,
-          ease: "power3.out",
-          scrollTrigger: { trigger: c, start: "top 90%", once: true },
-          onUpdate: () => (c.textContent = o.v.toFixed(dec).replace(".", ",")),
-        });
-      });
+      // the numbers are there from the start: a rating counting up from 0 reads as a bad one mid-count
       if (!deskMotion()) {
         place(1); // phones: the route already drawn
         return;
@@ -102,7 +88,7 @@ export function TodayRoute({ eyebrow, text, stops, stats }: { eyebrow: string; t
               <dt className="sr-only">{s.label}</dt>
               <dd>
                 <span className="font-serif text-[clamp(3rem,6vw,5.5rem)] leading-none">
-                  <span data-count={s.value}>{String(s.value).replace(".", ",")}</span>
+                  <span>{s.value}</span>
                   <span className="text-[0.5em] text-accent">{s.suffix}</span>
                 </span>
                 <span className="mt-2 block text-muted">{s.label}</span>

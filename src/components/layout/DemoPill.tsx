@@ -38,9 +38,9 @@ export function DemoStrip({ label, dismiss: dismissLabel }: { label: string; dis
   if (!show) return null;
   return (
     <div className="-mx-3 -mt-2.5 mb-2 flex items-center justify-between bg-ink pl-4 text-[0.7rem] font-semibold tracking-[0.06em] text-paper/85">
-      <a href={agencyUrl} target="_blank" rel="noopener" className="flex min-h-8 items-center gap-2">
-        <span aria-hidden className="size-1.5 rounded-full bg-poppy-soft" />
-        {label} ↗
+      <a href={agencyUrl} target="_blank" rel="noopener" className="flex min-h-8 min-w-0 items-center gap-2">
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-poppy-soft" />
+        <span className="truncate">{label} ↗</span>
       </a>
       <button type="button" onClick={dismiss} aria-label={dismissLabel} className="grid min-h-8 w-11 place-items-center text-base leading-none text-paper/70">
         ×

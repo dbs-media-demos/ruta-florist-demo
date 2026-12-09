@@ -1,6 +1,6 @@
 // Runs one command against the production server, then stops the server (the command always finishes).
 //   npm run build && node scripts/with-server.mjs node scripts/rose-stills.mjs
-// (This demo has no CRM preview route.)
+// Previews: /for/<token> needs the CRM API (CRM_API_URL, default the live one).
 import { spawn, spawnSync } from "node:child_process";
 
 const [cmd, ...args] = process.argv.slice(2);

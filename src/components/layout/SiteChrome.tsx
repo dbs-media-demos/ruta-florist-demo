@@ -4,7 +4,11 @@ import { getDictionary } from "@/i18n/dictionary";
 import { detailHref, pageHref, pagePaths } from "@/lib/routes";
 import { alternateMap } from "@/lib/alternates";
 import { floristSchema, graph, websiteSchema } from "@/lib/schema";
-import { site } from "@/lib/site";
+import { agencyName } from "@/lib/site";
+import { conceptBizFor } from "@/lib/biz";
+import { marketOf, type Biz } from "@/lib/biz-core";
+import { formatUsd } from "@/lib/money";
+import { previewLite, previewName } from "@/lib/preview-catalog";
 import { catalog } from "@/lib/commerce";
 import { minPrice } from "@/content/products";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -17,7 +21,7 @@ import type { SearchItem } from "@/components/shop/SearchOverlay";
 import { Overlays } from "./Overlays";
 
 /** Header, the page (with view transitions), footer, bag drawer, search, quick view and demo pill. */
-export function SiteChrome({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function SiteChrome({ locale, children, biz = conceptBizFor(locale) }: { locale: Locale; children: ReactNode; biz?: Biz }) {
   const d = getDictionary(locale);
   const h = (k: keyof typeof pagePaths) => pageHref(locale, k);
   // routes with their own sticky bar: no phone bottom bar there
@@ -33,7 +37,9 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
     { key: "about", label: d.nav.about, href: h("about") },
   ];
   const categories: NavItem[] = cats.map((c) => ({ key: c.id, label: c.name[locale], href: detailHref(locale, "category", c.slug), image: c.image }));
-  const collections: NavItem[] = cols.map((c) => ({ key: c.id, label: c.name[locale], href: detailHref(locale, "collection", c.slug) }));
+  const us = marketOf(biz) === "us";
+  // an English preview prices in dollars: "Under 3,000 RSD" reads "Under $35"
+  const collections: NavItem[] = cols.map((c) => ({ key: c.id, label: us && /RSD/.test(c.name.en) ? `Under ${formatUsd(3000)}` : c.name[locale], href: detailHref(locale, "collection", c.slug) }));
   const menu: NavItem[] = (["shop", "collections", "builder", "subscriptions", "delivery", "weddings", "business", "care", "about", "contact"] as const).map((k) => ({
     key: k,
     label: d.nav[k],
@@ -42,18 +48,21 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
 
   const searchItems: SearchItem[] = products.map((p) => ({
     id: p.id,
-    name: p.name,
+    name: biz.preview ? previewName(p.id, p.name) : p.name,
     href: { sr: detailHref("sr", "product", p.slug), en: detailHref("en", "product", p.slug) },
     image: p.images[0],
     price: minPrice(p),
     compareAt: p.variants[0].compareAt,
     terms: [cats.find((c) => c.id === p.category)?.name.sr, cats.find((c) => c.id === p.category)?.name.en, p.palette, ...p.occasions, p.materials.en.split(",")[0]].join(" "),
   }));
-  const crossSells = products.filter((p) => p.category === "addons").map(catalog.toLite);
+  const crossSells = products.filter((p) => p.category === "addons").map(catalog.toLite).map((p) => (biz.preview ? previewLite(p) : p));
+
+  const pill = biz.preview ? (locale === "sr" ? `Pregled za ${biz.shortName} · ${agencyName}` : `Preview for ${biz.shortName} · by ${agencyName}`) : d.demoPill;
 
   return (
     <>
-      <JsonLd data={graph(floristSchema(locale, d.brandLine), websiteSchema(locale, d.brandLine))} />
+      {/* a preview is noindex and its business is not Ruta: no concept schema on it */}
+      {!biz.preview && <JsonLd data={graph(floristSchema(locale, d.brandLine), websiteSchema(locale, d.brandLine))} />}
       <Header
         locale={locale}
         homeHref={h("home")}
@@ -66,25 +75,25 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
         menu={menu}
         altMap={alternateMap(locale)}
         otherHome={pageHref(otherLocale(locale), "home")}
-        phone={site.phone}
-        phoneDisplay={site.phoneDisplay}
+        phone={biz.phone}
+        phoneDisplay={biz.phoneDisplay}
       />
       <ViewTransition default="none" enter="page" exit="page">
         <main id="main">{children}</main>
       </ViewTransition>
-      <Footer locale={locale} />
+      <Footer locale={locale} biz={biz} />
       <MobileBar
         callLabel={d.cta.call}
         orderLabel={d.cta.shopNow}
         orderHref={h("shop")}
         bagLabel={d.bag.title}
-        phone={site.phone}
+        phone={biz.phone}
         hideOn={barOff}
-        demo={{ label: d.demoPill, dismiss: d.dismiss }}
+        demo={{ label: pill, dismiss: d.dismiss }}
       />
       <Overlays locale={locale} crossSells={crossSells} searchItems={searchItems} cartHref={h("cart")} checkoutHref={h("checkout")} shopHref={h("shop")} />
       <Announcer />
-      <DemoPill label={d.demoPill} dismiss={d.dismiss} barOff={barOff} />
+      <DemoPill label={pill} dismiss={d.dismiss} barOff={barOff} />
     </>
   );
 }

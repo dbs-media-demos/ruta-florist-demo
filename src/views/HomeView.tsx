@@ -18,7 +18,10 @@ import { ProductRail } from "@/components/shop/ProductRail";
 import { CardStack, SaleCountdown } from "@/components/shop/CardStack";
 import { SplitReveal } from "@/components/ui/Reveal";
 import { Later } from "@/components/ui/Later";
-import { site } from "@/lib/site";
+import { conceptBizFor } from "@/lib/biz";
+import type { Biz } from "@/lib/biz-core";
+import { placeCopy } from "@/content/home";
+import { previewLite } from "@/lib/preview-catalog";
 import { getDictionary } from "@/i18n/dictionary";
 
 /**
@@ -26,15 +29,17 @@ import { getDictionary } from "@/i18n/dictionary";
  * "3d" is / (the live three.js rose on desktop); "2d" is /v2 (a canvas-2D rose, no three.js anywhere).
  * Everything below the hero is the same component tree, so a change lands in both.
  */
-export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroFx }) {
+export function HomeView({ locale, hero = "3d", biz = conceptBizFor(locale) }: { locale: Locale; hero?: HeroFx; biz?: Biz }) {
   const h = (k: Parameters<typeof pageHref>[1]) => pageHref(locale, k);
   const all = catalog.getProducts();
-  const lite = all.map(catalog.toLite);
+  // a lead's preview: the same flowers, none named after the concept's streets
+  const lite = all.map(catalog.toLite).map((p) => (biz.preview ? previewLite(p) : p));
   const best = lite.filter((p) => all.find((x) => x.id === p.id)?.bestseller);
   const sale = lite.filter((p) => p.variants.some((v) => v.compareAt));
   const saleEnds = all.find((p) => p.saleEnds)?.saleEnds ?? "2026-10-12T23:59:00+02:00";
   const c = home.hero;
   const sr = locale === "sr";
+  const place = placeCopy(locale, biz);
 
   return (
     <>
@@ -43,11 +48,11 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
         locale={locale}
         shopHref={h("shop")}
         buildHref={h("builder")}
-        phone={site.phone}
-        phoneDisplay={site.phoneDisplay}
-        day={home.today.stops.map((s) => ({ time: s.time, label: s.label[locale] }))}
+        phone={biz.phone}
+        phoneDisplay={biz.phoneDisplay}
+        day={place.stops}
         copy={{
-          eyebrow: c.eyebrow[locale],
+          eyebrow: place.heroEyebrow,
           line1: c.line1[locale],
           line2: c.line2[locale],
           sub: c.sub[locale],
@@ -56,15 +61,15 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
           scroll: c.scroll[locale],
           note: c.note[locale],
           call: getDictionary(locale).cta.call,
-          rating: sr ? `${String(site.rating.value).replace(".", ",")} · ${site.rating.count} utisaka na Google-u` : `${site.rating.value} · ${site.rating.count} Google reviews`,
+          rating: place.heroRating,
         }}
       />
       <Later id="today">
         <TodayRoute
           eyebrow={home.today.eyebrow[locale]}
-          text={home.today.text[locale]}
-          stops={home.today.stops.map((s) => ({ time: s.time, label: s.label[locale] }))}
-          stats={home.today.stats.map((s) => ({ value: s.value, suffix: s.suffix[locale], label: s.label[locale] }))}
+          text={place.todayText}
+          stops={place.stops}
+          stats={place.stats}
         />
       </Later>
 
@@ -72,7 +77,7 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
         <section className="theme-paper pb-24 md:pb-32">
           <div className="wrap">
             <p className="t-eyebrow text-accent">{home.bestsellers.eyebrow[locale]}</p>
-            <SplitReveal className="t-h2 mt-4 max-w-3xl">{home.bestsellers.title[locale]}</SplitReveal>
+            <SplitReveal className="t-h2 mt-4 max-w-3xl">{place.bestTitle}</SplitReveal>
             <ProductRail items={best} locale={locale} label={home.bestsellers.eyebrow[locale]} className="mt-12" />
           </div>
         </section>
@@ -80,7 +85,7 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
 
       {/* reviews come early: right after what people buy most */}
       <Later id="reviews">
-        <ReviewsWall locale={locale} eyebrow={home.reviews.eyebrow[locale]} title={home.reviews.title[locale]} />
+        <ReviewsWall locale={locale} eyebrow={home.reviews.eyebrow[locale]} title={place.reviewsTitle} biz={biz} />
       </Later>
 
       <Later id="occasions">
@@ -109,10 +114,11 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
 
       <Later id="studio">
         <LetterZoom
-          word={home.studio.word}
+          word={place.studioWord}
+          caption={place.studioCaption}
           eyebrow={home.studio.eyebrow[locale]}
-          title={home.studio.title[locale]}
-          text={home.studio.text[locale]}
+          title={place.studioTitle}
+          text={place.studioText}
           link={home.studio.link[locale]}
           href={h("about")}
           image="/images/studio/making-bouquet.jpg"
@@ -127,8 +133,8 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
         <section className="theme-paper py-24 md:py-36">
           <div className="wrap">
             <p className="t-eyebrow text-accent">{home.zones.eyebrow[locale]}</p>
-            <SplitReveal className="t-h2 mt-4 max-w-3xl">{home.zones.title[locale]}</SplitReveal>
-            <p className="t-lead mt-5 max-w-xl">{home.zones.text[locale]}</p>
+            <SplitReveal className="t-h2 mt-4 max-w-3xl">{place.zonesTitle}</SplitReveal>
+            <p className="t-lead mt-5 max-w-xl">{place.zonesText}</p>
             <ZoneMap locale={locale} className="mt-12" />
           </div>
         </section>
@@ -148,23 +154,23 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
 
       <Later id="doors">
         <DoorsParallax
-          eyebrow={home.doors.eyebrow[locale]}
-          title={home.doors.title[locale]}
+          eyebrow={place.doorsEyebrow}
+          title={place.doorsTitle}
           columns={[
             [
-              { src: "/images/delivery/door-sunflowers.jpg", caption: "Zemun" },
-              { src: "/images/city/dorcol-street.jpg", caption: "Dorćol" },
-              { src: "/images/life/window-sunflowers.jpg", caption: "Vračar" },
+              { src: "/images/delivery/door-sunflowers.jpg", caption: place.doorsCaptions[0] },
+              { src: "/images/city/dorcol-street.jpg", caption: place.doorsCaptions[1] },
+              { src: "/images/life/window-sunflowers.jpg", caption: place.doorsCaptions[2] },
             ],
             [
-              { src: "/images/delivery/bike-door.jpg", caption: "Savamala" },
-              { src: "/images/life/living-peonies.jpg", caption: "Novi Beograd" },
-              { src: "/images/delivery/arched-door.jpg", caption: "Kosančićev venac" },
+              { src: "/images/delivery/bike-door.jpg", caption: place.doorsCaptions[3] },
+              { src: "/images/life/living-peonies.jpg", caption: place.doorsCaptions[4] },
+              { src: "/images/delivery/arched-door.jpg", caption: place.doorsCaptions[5] },
             ],
             [
-              { src: "/images/city/facade-corner.jpg", caption: "Stari grad" },
-              { src: "/images/delivery/hand-bouquet.jpg", caption: "Banovo brdo" },
-              { src: "/images/life/restaurant-table.jpg", caption: "Senjak" },
+              { src: "/images/city/facade-corner.jpg", caption: place.doorsCaptions[6] },
+              { src: "/images/delivery/hand-bouquet.jpg", caption: place.doorsCaptions[7] },
+              { src: "/images/life/restaurant-table.jpg", caption: place.doorsCaptions[8] },
             ],
           ]}
         />
@@ -174,7 +180,7 @@ export function HomeView({ locale, hero = "3d" }: { locale: Locale; hero?: HeroF
         <FinalCta
           locale={locale}
           title={home.final.title[locale]}
-          text={home.final.text[locale]}
+          text={place.finalText}
           shopHref={h("shop")}
           contactHref={h("contact")}
           shop={c.shop[locale]}
