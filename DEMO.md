@@ -22,7 +22,7 @@
     - stems that fly in and assemble a bouquet with a live price;
     - a Belgrade delivery-zone map;
     - stacking subscription cards;
-    - review marquees (right after the bestsellers; swipeable rows on phones, labelled as sample reviews);
+    - reviews as handwritten florist's cards in kraft envelopes: as you scroll, each flap folds open and the card slides out (right after the bestsellers, next to the Google rating card; on phones the envelopes are already open in a swipeable strip; labelled as sample reviews);
     - parallax doorstep columns;
     - falling petals.
     Scroll scenes run on desktop (big screen + mouse, motion allowed); phones get the same words and photos in a plain stack.

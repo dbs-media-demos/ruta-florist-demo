@@ -2,6 +2,10 @@ import type { Locale } from "@/lib/i18n";
 import { storeReviews, ratingSummary } from "@/content/reviews";
 import { formatDate } from "@/lib/format";
 import { areasOf, num, type Biz } from "@/lib/biz-core";
+import { ReviewEnvelopes, type EnvelopeReview } from "./ReviewEnvelopes";
+
+/** The reviews on the homepage wall: one per occasion, short enough to read on a shared screen. */
+const WALL = ["g1", "g2", "g5", "g8", "g10", "g7"];
 
 function Stars({ n, size = 14 }: { n: number; size?: number }) {
   return (
@@ -38,10 +42,22 @@ export function ReviewCard({ r, locale, preview, area }: { r: (typeof storeRevie
   );
 }
 
-/** Google-style rating plus two rows of reviews drifting in opposite directions (desktop); on phones each row is a swipeable strip. */
+/** The Google rating card, then the reviews as handwritten florist's cards sliding out of their envelopes (components/sections/ReviewEnvelopes). */
 export function ReviewsWall({ locale, eyebrow, title, biz }: { locale: Locale; eyebrow: string; title: string; biz: Biz }) {
-  const rows = [storeReviews.slice(0, 6), storeReviews.slice(6)];
   const areas = areasOf(biz);
+  // six cards, each review once: the reviewer's neighbourhood on the concept site, the lead's town (or areas) on a preview
+  const cards: EnvelopeReview[] = WALL.map((id, k) => {
+    const r = storeReviews.find((x) => x.id === id)!;
+    return {
+      id: r.id,
+      text: ((biz.preview && r.plain) || r.text)[locale],
+      name: r.name,
+      place: biz.preview ? areas[k % Math.max(areas.length, 1)] ?? "" : r.area,
+      date: formatDate(new Date(r.date), locale, { day: "numeric", month: "short", year: "numeric" }),
+      tag: r.tag[locale],
+      rating: r.rating,
+    };
+  });
   const rating = biz.preview ? biz.rating : ratingSummary;
   return (
     <section className="theme-paper overflow-hidden py-24 md:py-36">
@@ -67,18 +83,8 @@ export function ReviewsWall({ locale, eyebrow, title, biz }: { locale: Locale; e
           </div>
         </div>
       </div>
-      <div className="mt-14 space-y-5">
-        {rows.map((row, i) => (
-          <div key={i} className="marquee-wrap overflow-hidden">
-            <ul className="marquee gap-5 pl-5" style={{ ["--marquee-d" as string]: `${55 + i * 12}s`, animationDirection: i ? "reverse" : "normal" }}>
-              {[...row, ...row].map((r, k) => (
-                <li key={`${r.id}-${k}`} aria-hidden={k >= row.length} className="h-auto max-md:snap-start">
-                  <ReviewCard r={r} locale={locale} preview={biz.preview} area={biz.preview ? areas[k % Math.max(areas.length, 1)] : undefined} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div className="wrap mt-12 lg:mt-20">
+        <ReviewEnvelopes reviews={cards} from="—" label={eyebrow} />
       </div>
     </section>
   );
