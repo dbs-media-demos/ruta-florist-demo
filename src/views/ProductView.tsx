@@ -141,7 +141,7 @@ export function ProductView({ product: p, locale }: { product: Product; locale: 
       <section className="theme-blush overflow-hidden py-20 md:py-28">
         <div className="wrap">
           <SectionHead eyebrow={d.product.pairs} title={sr ? "Uz ovo lepo ide" : "Pairs well with"} />
-          <ProductRail items={[...pairs, ...more]} locale={locale} label={d.product.pairs} parallax className="mt-10" />
+          <ProductRail items={[...pairs, ...more]} locale={locale} label={d.product.pairs} className="mt-10" />
         </div>
       </section>
 

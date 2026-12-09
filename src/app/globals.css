@@ -863,3 +863,38 @@ html[data-loading] :not(.biz-loader, .biz-loader *)::after {
     animation: none;
   }
 }
+
+/* Bestsellers (components/shop/ProductRail): the kraft wrap over each photo, and a petal that falls on hover */
+.kraft {
+  background:
+    linear-gradient(100deg, rgba(255, 238, 210, 0.22), rgba(255, 238, 210, 0) 38%, rgba(60, 38, 12, 0.18) 100%),
+    repeating-linear-gradient(calc(90deg + var(--tilt, 0deg)), rgba(90, 60, 25, 0.06) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(var(--tilt, 0deg), rgba(255, 240, 215, 0.05) 0 2px, transparent 2px 9px),
+    #c39c6b;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 40px rgba(60, 38, 12, 0.25);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rail-card:hover .rail-petal {
+    animation: rail-petal 1.9s cubic-bezier(0.35, 0.05, 0.6, 1) forwards;
+  }
+  .rail-card:hover .rail-petal + .rail-petal {
+    animation-delay: 0.35s;
+  }
+}
+@keyframes rail-petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 360px) rotate(var(--rot));
+  }
+}

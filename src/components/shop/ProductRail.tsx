@@ -7,12 +7,15 @@ import type { ProductLite } from "@/lib/commerce/types";
 import { getDictionary } from "@/i18n/dictionary";
 import { gsap, useGSAP, deskMotion, prefersReducedMotion } from "@/lib/gsap";
 import { ProductCard } from "./ProductCard";
+import { PETAL } from "@/components/brand/Logo";
 
 /**
  * Horizontal rail: native scroll + snap on touch, drag-to-scroll with a little inertia on desktop.
- * Cards rise in a staggered wave; `parallax` makes alternate cards drift as the page scrolls.
+ * Desktop: each bouquet arrives wrapped in kraft paper; as the rail scrolls in, the two halves of the
+ * wrap fold back off the photo, once, one card after another. Hovering a card lets a petal fall.
+ * Phones and reduced motion: the photos, unwrapped, in a plain swipeable rail.
  */
-export function ProductRail({ items, locale, label, parallax, className }: { items: ProductLite[]; locale: Locale; label: string; parallax?: boolean; className?: string }) {
+export function ProductRail({ items, locale, label, className }: { items: ProductLite[]; locale: Locale; label: string; className?: string }) {
   const d = getDictionary(locale);
   const track = useRef<HTMLUListElement>(null);
 
@@ -70,17 +73,20 @@ export function ProductRail({ items, locale, label, parallax, className }: { ite
   useGSAP(
     () => {
       const el = track.current;
-      if (!el || !deskMotion()) return; // phones: a plain swipeable rail
-      const cards = Array.from(el.children);
-      if (el.getBoundingClientRect().top > window.innerHeight * 0.9) {
-        gsap.set(cards, { opacity: 0, y: 70, rotate: 2 });
-        gsap.to(cards, { opacity: 1, y: 0, rotate: 0, duration: 1.3, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-      }
-      if (parallax) {
-        cards.forEach((c, i) =>
-          gsap.fromTo(c.firstElementChild, { y: i % 2 ? 40 : -10 }, { y: i % 2 ? -30 : 20, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } }),
-        );
-      }
+      if (!el || !deskMotion()) return; // phones: a plain swipeable rail, photos unwrapped
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.85) return; // already in view: no wrap
+      const cards = Array.from(el.children) as HTMLElement[];
+      const lefts = cards.map((c) => c.querySelector("[data-wrap-l]"));
+      const rights = cards.map((c) => c.querySelector("[data-wrap-r]"));
+      const wraps = cards.map((c) => c.querySelector("[data-wrap]"));
+      gsap.set(wraps, { autoAlpha: 1 });
+      gsap.set(lefts, { rotateY: 0 });
+      gsap.set(rights, { rotateY: 0 });
+      gsap
+        .timeline({ scrollTrigger: { trigger: el, start: "top 78%", once: true } })
+        .to(rights, { rotateY: 112, duration: 1.15, ease: "power3.inOut", stagger: 0.13 }, 0)
+        .to(lefts, { rotateY: -112, duration: 1.15, ease: "power3.inOut", stagger: 0.13 }, 0.12)
+        .to(wraps, { autoAlpha: 0, duration: 0.3, stagger: 0.13 }, 0.95);
     },
     { scope: track },
   );
@@ -96,14 +102,15 @@ export function ProductRail({ items, locale, label, parallax, className }: { ite
     <div className={clsx("relative", className)}>
       <ul
         ref={track}
-        className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--gutter)] pb-4 md:gap-6"
+        className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-5 overflow-x-auto px-[var(--gutter)] pb-4 md:gap-6"
         aria-label={label}
         data-cursor="drag"
         data-cursor-label={d.shop.drag}
       >
-        {items.map((p) => (
-          <li key={p.id} className="w-[68vw] shrink-0 snap-start sm:w-[40vw] md:w-[28vw] xl:w-[21vw]">
+        {items.map((p, i) => (
+          <li key={p.id} className="rail-card relative w-[68vw] shrink-0 snap-start sm:w-[40vw] md:w-[28vw] xl:w-[21vw]">
             <ProductCard product={p} locale={locale} sizes="(min-width: 1280px) 21vw, (min-width: 768px) 28vw, 68vw" morph={false} />
+            <KraftWrap seed={i} />
           </li>
         ))}
       </ul>
@@ -115,6 +122,34 @@ export function ProductRail({ items, locale, label, parallax, className }: { ite
           →
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The paper a bouquet is wrapped in, over the photo: two kraft halves meeting on a slanted fold,
+ * tied with twine. Hidden unless the rail plays its unwrap (desktop); petals fall from it on hover.
+ */
+function KraftWrap({ seed }: { seed: number }) {
+  const tilt = [6, -5, 4, -6, 5, -4][seed % 6];
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[2] aspect-[4/5] overflow-hidden rounded-[1.25rem] [perspective:1100px]">
+      <div data-wrap className="invisible absolute inset-0">
+        <div data-wrap-l className="kraft absolute inset-y-0 left-0 w-[58%] origin-left [clip-path:polygon(0_0,100%_0,82%_100%,0_100%)]" style={{ ["--tilt" as string]: `${tilt}deg` }}>
+          <span className="absolute inset-x-0 top-[61%] h-[3px] bg-[#8a6a43]/70 shadow-[0_1px_0_rgba(255,240,215,0.3)]" />
+        </div>
+        <div data-wrap-r className="kraft absolute inset-y-0 right-0 w-[60%] origin-right [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)] [filter:brightness(0.94)]">
+          <span className="absolute inset-x-0 top-[61%] h-[3px] bg-[#8a6a43]/70" />
+          <span className="absolute left-[18%] top-[58%] grid size-7 place-items-center rounded-full bg-[#8a6a43] text-[0.6rem] text-[#f3e6cf]">✿</span>
+        </div>
+      </div>
+      {/* a petal or two let go when the card is hovered */}
+      <svg viewBox="12 2 8 10" className="rail-petal absolute left-[58%] top-[-6%] w-6 opacity-0 drop-shadow-[0_3px_4px_rgba(23,39,31,0.25)]" style={{ ["--dx" as string]: "-38px", ["--rot" as string]: "250deg" }}>
+        <path d={PETAL} fill="#f08a70" />
+      </svg>
+      <svg viewBox="12 2 8 10" className="rail-petal absolute left-[30%] top-[-6%] w-5 opacity-0 drop-shadow-[0_3px_4px_rgba(23,39,31,0.25)]" style={{ ["--dx" as string]: "26px", ["--rot" as string]: "-200deg" }}>
+        <path d={PETAL} fill="#f2cdbe" />
+      </svg>
     </div>
   );
 }

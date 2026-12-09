@@ -15,7 +15,7 @@
   - Personalised preview `/for/[token]` and `/for/[token]/v2` (Scale by Noon CRM): the homepage with the lead's name, phone, address, hours, Google rating and logo (or the rue mark with their name), in the language the CRM returns (Serbian leads get the Serbian page, English leads the English one, its own root layout so `<html lang>` is theirs). The concept's places (Dorćol, Strahinjića bana, Belgrade's neighbourhoods, the river map) become their town and areas: the zone map turns into rings around their studio, reviewers live in their town, products named after Belgrade streets get plain names. English previews price in dollars (a US shop: "Order by 2 pm", US cards). No language button, links to other pages say "that page comes with the full site", noindex. Their logo draws itself first (once per tab); the concept site opens with Ruta's.
   - Homepage as "many worlds", 11 scenes after the hero:
     - a route that draws itself with a bike riding it;
-    - a draggable bestsellers rail;
+    - a draggable bestsellers rail: each bouquet arrives in kraft paper that folds back off the photo as it scrolls in, and a petal falls when you hover a card;
     - a pinned horizontal occasions gallery;
     - a 3D flower-of-the-week card stack with flip cards and a sale countdown;
     - a zoom through the "o" of "Dorćol" into the studio;
